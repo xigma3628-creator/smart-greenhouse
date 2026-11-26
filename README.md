@@ -5,10 +5,12 @@
 控制链路按「边缘本地闭环 → MQTT → 后端 → 大屏」组织，脱离云端也能安全运行。
 
 > 在线演示（demo 模式，模拟数据）：**https://xigma3628-creator.github.io/smart-greenhouse/**
+> 项目知识库：`docs/wiki/` ｜ 阶段交付：`阶段包/`
 > live 真实链路需要本地启动 broker + server + edge（见「快速开始」）。
 
 ![演示模式](阶段包/证据-P6/已安装-demo.png)
 ![真实链路](阶段包/证据-P6/已安装-live.png)
+![Pages 在线演示](阶段包/证据-P6/Pages在线演示.png)
 
 ## 功能
 
