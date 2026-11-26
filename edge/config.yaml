@@ -1,0 +1,41 @@
+# 边缘控制机配置（P1）
+site: gh01
+broker:
+  host: 127.0.0.1
+  port: 1883
+  username: ""
+  password: ""
+agent:
+  publish_interval_s: 2
+  heartbeat_s: 10
+  stale_timeout_s: 10        # 开发联调 10s；生产建议 600s
+  restart_safe_hold_s: 15     # 重启后先保持安全态，防止规则同 tick 重开泵/滴灌
+  db_path: edge_buffer.db
+driver: sim                  # sim | modbus（P1.5 接入真实硬件）
+sim:
+  speed: 120                 # 仿真加速，与演示层一致
+  start_hour: 9.5
+devices:
+  sensors: [temp, hum, lux, co2, moist]
+  actuator_order: [vents, fans, pad, shade, lights, fert]
+  actuators:
+    vents:  { name: 顶开窗,  max_on_min: 0 }
+    fans:   { name: 负压风机, max_on_min: 240 }
+    pad:    { name: 湿帘水泵, max_on_min: 180, requires: [fans] }
+    shade:  { name: 内遮阳,  max_on_min: 0 }
+    lights: { name: LED补光,  max_on_min: 480 }
+    fert:   { name: 水肥滴灌, max_on_min: 20 }
+safe_state: { vents: true, fans: true, pad: false, shade: false, lights: false, fert: false }
+restart_safe_devices: [pad, fert]
+interlocks:
+  pad: [fans]
+manual_takeover_s: 60
+hysteresis:
+  temp_high: [{ point: temp, onAbove: 30, offBelow: 28.5 }]
+  hum_high: [{ point: hum, onAbove: 90, offBelow: 86 }]
+  temp_low: [{ point: temp, onBelow: 16, offAbove: 18 }]
+  pad_on: [{ point: temp, onAbove: 31, offBelow: 29 }, { point: solar, onAbove: 0.55, offBelow: 0.45 }]
+  shade_on: [{ point: lux, onAbove: 62, offBelow: 55 }]
+  light_low: [{ point: hour, onAbove: 7, offBelow: 6.5 }, { point: hour, onBelow: 17, offAbove: 17.5 }, { point: lux, onBelow: 15, offAbove: 18 }]
+  water_low: [{ point: moist, onBelow: 40, offAbove: 45 }]
+rules: rules/default_rules.json

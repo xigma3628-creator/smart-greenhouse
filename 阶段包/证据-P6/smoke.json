@@ -1,0 +1,8 @@
+{
+ "ok": true,
+ "log": [
+  "安装包-demo.png",
+  "health={\"ok\":true,\"mqtt\":\"up\",\"db\":\"ok\",\"version\":\"P5\"}",
+  "安装包-live.png"
+ ]
+}

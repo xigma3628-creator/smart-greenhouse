@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>草莓大棚 · 智能温室系统</title>
+<meta name="theme-color" content="#0b1220">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="草莓大棚">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo"></div>
+      <div>
+        <h1>草莓大棚 · 智能温室</h1>
+        <p class="sub">72×56 m 连栋薄膜温室 · 9 跨 × 14 开间</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="overview">总览</button>
+      <button class="tab" data-tab="report">报表</button>
+    </nav>
+    <div class="status">
+      <div class="simclock"><span class="dot live"></span><span id="sim-time">--:--</span><em id="sim-speed">×120</em></div>
+      <div class="mode" id="mode-box">
+        <span id="mode-label">自动</span>
+        <button class="switch on" id="mode-switch" aria-label="自动/手动切换"><i></i></button>
+      </div>
+      <span id="pwa-offline-badge" class="offline-badge hidden" role="status">离线</span>
+      <div class="conn"><span class="dot ok"></span>控制柜在线</div>
+    </div>
+  </header>
+
+  <main id="view-overview" class="view active">
+    <section class="col col-left">
+      <div class="card kpis">
+        <div class="card-title">环境实时 <span class="unit-note">棚内</span></div>
+        <div class="kpi" data-k="temp"><div class="kpi-main"><b id="k-temp">--</b><i>℃</i></div><div class="kpi-name">空气温度</div><canvas class="spark" id="sp-temp"></canvas></div>
+        <div class="kpi" data-k="hum"><div class="kpi-main"><b id="k-hum">--</b><i>%</i></div><div class="kpi-name">空气湿度</div><canvas class="spark" id="sp-hum"></canvas></div>
+        <div class="kpi" data-k="lux"><div class="kpi-main"><b id="k-lux">--</b><i>klx</i></div><div class="kpi-name">光照强度</div><canvas class="spark" id="sp-lux"></canvas></div>
+        <div class="kpi" data-k="co2"><div class="kpi-main"><b id="k-co2">--</b><i>ppm</i></div><div class="kpi-name">CO₂ 浓度</div><canvas class="spark" id="sp-co2"></canvas></div>
+        <div class="kpi" data-k="moist"><div class="kpi-main"><b id="k-moist">--</b><i>%</i></div><div class="kpi-name">基质含水量</div><canvas class="spark" id="sp-moist"></canvas></div>
+      </div>
+
+      <div class="card controls">
+        <div class="card-title">设备控制 <span id="ctl-mode" class="tag auto">策略自动</span></div>
+        <div class="dev-list" id="dev-list"></div>
+      </div>
+    </section>
+
+    <section class="col col-center">
+      <div class="card scene-card">
+        <div class="card-title">温室三维场景 <span class="unit-note">点击设备查看/控制</span></div>
+        <div id="scene-wrap">
+          <canvas id="scene3d"></canvas>
+          <div class="scene-hint">拖动旋转 · 滚轮缩放 · 点击热区</div>
+          <div id="dev-pop" class="dev-pop hidden"></div>
+        </div>
+      </div>
+      <div class="card chart-card">
+        <div class="card-title">今日曲线 <span class="legend"><i class="lg t"></i>温度 <i class="lg h"></i>湿度 <i class="lg l"></i>光照</span></div>
+        <canvas id="chart-today"></canvas>
+      </div>
+    </section>
+
+    <section class="col col-right">
+      <div class="card alarms">
+        <div class="card-title">告警与事件 <span class="badge" id="alarm-count">0</span></div>
+        <ul id="alarm-list" class="alarm-list"></ul>
+      </div>
+      <div class="card plant-protect">
+        <div class="card-title">植保监测</div>
+        <div class="pp-row"><span>孢子捕捉（真菌病害）</span><b id="pp-spore">--</b><em>个/日</em></div>
+        <div class="pp-row"><span>虫情测报</span><b id="pp-pest">--</b><em>头/日</em></div>
+        <div class="pp-row"><span>杀虫灯诱杀</span><b id="pp-trap">--</b><em>头/日</em></div>
+        <canvas id="chart-pp"></canvas>
+      </div>
+      <div class="card strategy">
+        <div class="card-title">闭环策略</div>
+        <ul id="rule-list" class="rule-list"></ul>
+      </div>
+      <div class="card weather">
+        <div class="card-title">棚外气象站</div>
+        <div class="wx-row"><span>气温</span><b id="wx-temp">--</b>℃</div>
+        <div class="wx-row"><span>湿度</span><b id="wx-hum">--</b>%</div>
+        <div class="wx-row"><span>风速</span><b id="wx-wind">--</b>m/s</div>
+        <div class="wx-row"><span>辐照</span><b id="wx-rad">--</b>W/m²</div>
+      </div>
+    </section>
+
+    <section id="video-section" class="card video-card hidden" aria-label="视频监控">
+      <div class="card-title">视频监控 <span id="video-summary" class="unit-note">WHEP 优先</span></div>
+      <div id="video-grid" class="video-grid"></div>
+    </section>
+  </main>
+
+  <main id="view-report" class="view">
+    <section class="card report-table">
+      <div class="card-title">近 7 天运行日报</div>
+      <div class="tbl-wrap"><table id="rpt-table">
+        <thead><tr><th>日期</th><th>最高温</th><th>最低温</th><th>平均湿度</th><th>补光</th><th>灌溉</th><th>告警</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <div class="sum" id="rpt-sum"></div>
+    </section>
+    <section class="card report-chart">
+      <div class="card-title">执行设备日均运行时长（小时）
+        <span class="legend" id="bar-legend"><i class="lg" style="background:#ffb454"></i>补光 <i class="lg" style="background:#4cc9f0"></i>风机 <i class="lg" style="background:#3ddc97"></i>湿帘</span>
+      </div>
+      <canvas id="chart-rpt-bars"></canvas>
+    </section>
+    <section class="card report-pp">
+      <div class="card-title">植保数据趋势（近 7 天）</div>
+      <canvas id="chart-rpt-pp"></canvas>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>演示数据为模拟生成 · 设备清单依据现场实拍</span>
+    <span id="build-tag">v0.1</span>
+  </footer>
+
+  <div id="pwa-update-toast" class="update-toast hidden" role="status">
+    <span>新版本可用</span>
+    <button type="button" id="pwa-update-btn">刷新</button>
+  </div>
+</div>
+<script src="assets/glb_b64.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

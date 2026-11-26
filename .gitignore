@@ -1,0 +1,28 @@
+# 依赖与构建产物
+node_modules/
+pack/
+dist/
+dist2/
+dist_old_*/
+build/
+
+# 运行数据与密钥
+server/config.yaml
+server/data/
+*.db
+*.db-shm
+*.db-wal
+edge_buffer.db
+*.log
+.env
+deploy/env.example.local
+
+# 安装包与本地交付
+交付/
+自检截图/
+
+# 系统
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

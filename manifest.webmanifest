@@ -1,0 +1,35 @@
+{
+  "id": "./",
+  "name": "草莓大棚 · 智能温室",
+  "short_name": "草莓大棚",
+  "description": "72×56 m 连栋薄膜温室的实时监测、策略控制与告警",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./?source=live",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

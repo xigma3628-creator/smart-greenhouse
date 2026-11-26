@@ -1,0 +1,69 @@
+api: yes
+apiAddress: 127.0.0.1:9997
+apiAllowOrigins: ['*']
+
+rtsp: yes
+rtspAddress: :8554
+rtspTransports: [tcp]
+rtmp: no
+srt: no
+
+hls: yes
+hlsAddress: :8888
+hlsAlwaysRemux: no
+
+webrtc: yes
+webrtcAddress: :8889
+webrtcAllowOrigins: ['*']
+webrtcLocalUDPAddress: :8189
+webrtcIPsFromInterfaces: no
+webrtcAdditionalHosts: ['192.168.3.75']
+webrtcICEServers: []
+
+logLevel: info
+logDestinations: [stdout, file]
+logFile: __ROOT__/deploy/logs/mediamtx.log
+
+paths:
+  cam1:
+    runOnDemand: '"__FFMPEG__" -hide_banner -loglevel warning -re -f lavfi -i "testsrc2=size=960x540:rate=15" -vf "drawtext=font=''Arial'':text=''CAM 01 %{localtime}'':fontsize=42:fontcolor=white:x=24:y=70:box=1:boxcolor=black@0.82,drawtext=font=''Arial'':text=''PTS %{pts\:hms}'':fontsize=42:fontcolor=white:x=24:y=116" -an -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -g 30 -keyint_min 30 -sc_threshold 0 -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/$MTX_PATH'
+    runOnDemandRestart: no
+    runOnDemandStartTimeout: 10s
+    runOnDemandCloseAfter: 5s
+  cam2:
+    runOnDemand: '"__FFMPEG__" -hide_banner -loglevel warning -re -f lavfi -i "testsrc2=size=960x540:rate=15" -vf "hue=h=90,drawtext=font=''Arial'':text=''CAM 02 %{localtime}'':fontsize=42:fontcolor=white:x=24:y=70:box=1:boxcolor=black@0.82,drawtext=font=''Arial'':text=''PTS %{pts\:hms}'':fontsize=42:fontcolor=white:x=24:y=116" -an -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -g 30 -keyint_min 30 -sc_threshold 0 -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/$MTX_PATH'
+    runOnDemandRestart: no
+    runOnDemandStartTimeout: 10s
+    runOnDemandCloseAfter: 5s
+  cam3:
+    runOnDemand: '"__FFMPEG__" -hide_banner -loglevel warning -re -f lavfi -i "testsrc2=size=960x540:rate=15" -vf "hue=h=180,drawtext=font=''Arial'':text=''CAM 03 %{localtime}'':fontsize=42:fontcolor=white:x=24:y=70:box=1:boxcolor=black@0.82,drawtext=font=''Arial'':text=''PTS %{pts\:hms}'':fontsize=42:fontcolor=white:x=24:y=116" -an -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -g 30 -keyint_min 30 -sc_threshold 0 -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/$MTX_PATH'
+    runOnDemandRestart: no
+    runOnDemandStartTimeout: 10s
+    runOnDemandCloseAfter: 5s
+  cam4:
+    runOnDemand: '"__FFMPEG__" -hide_banner -loglevel warning -re -f lavfi -i "testsrc2=size=960x540:rate=15" -vf "hue=h=270,drawtext=font=''Arial'':text=''CAM 04 %{localtime}'':fontsize=42:fontcolor=white:x=24:y=70:box=1:boxcolor=black@0.82,drawtext=font=''Arial'':text=''PTS %{pts\:hms}'':fontsize=42:fontcolor=white:x=24:y=116" -an -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -g 30 -keyint_min 30 -sc_threshold 0 -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:8554/$MTX_PATH'
+    runOnDemandRestart: no
+    runOnDemandStartTimeout: 10s
+    runOnDemandCloseAfter: 5s
+
+# 生产相机模板：先注释上面的整个 paths: 测试块，再取消下面注释。
+# 把用户名、密码和 RTSP 地址换成现场相机；密码建议放部署机受限权限配置中。
+# paths:
+#   cam1:
+#     source: rtsp://admin:password@192.168.1.201:554/Streaming/Channels/101
+#     sourceOnDemand: yes
+#     sourceFingerprint:
+#   cam2:
+#     source: rtsp://admin:password@192.168.1.202:554/Streaming/Channels/101
+#     sourceOnDemand: yes
+#     sourceFingerprint:
+#   cam3:
+#     source: rtsp://admin:password@192.168.1.203:554/Streaming/Channels/101
+#     sourceOnDemand: yes
+#     sourceFingerprint:
+#   cam4:
+#     source: rtsp://admin:password@192.168.1.204:554/Streaming/Channels/101
+#     sourceOnDemand: yes
+#     sourceFingerprint:
+# 同时把 webrtcAdditionalHosts 改为部署机当前 LAN IP；换网络/换主机后必须复核。
+# 若相机不是 H.264，先在相机端改为 H.264；浏览器 WHEP 不支持相机 H.265。

@@ -1,0 +1,5 @@
+fastapi
+uvicorn[standard]
+paho-mqtt>=2.2,<3
+PyYAML
+# pywebpush  # P5 Web Push（当前外网受限未安装，启用推送时再加）

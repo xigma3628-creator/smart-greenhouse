@@ -1,0 +1,26 @@
+# mqtt-init 将 __MQTT_USERNAME__ 替换为实际 MQTT_USERNAME。
+# 当前 server/edge 共用一个应用账号；生产拆分账号时继续收窄 topic 权限。
+user __MQTT_USERNAME__
+
+# 健康检查（仅本 compose 使用）
+pattern readwrite gh/+/healthcheck
+
+# server 订阅遥测/状态/告警/心跳；edge 订阅控制指令
+pattern read gh/+/env
+pattern read gh/+/dev/+/state
+pattern read gh/+/dev/+/ack
+pattern read gh/+/alarm
+pattern read gh/+/edge/heartbeat
+pattern read gh/+/edge/rules/reload
+pattern read gh/+/edge/test
+pattern read gh/+/dev/+/cmd
+
+# server 下发控制；edge 上报数据
+pattern write gh/+/dev/+/cmd
+pattern write gh/+/env
+pattern write gh/+/dev/+/state
+pattern write gh/+/dev/+/ack
+pattern write gh/+/alarm
+pattern write gh/+/edge/heartbeat
+pattern write gh/+/edge/test
+pattern write gh/+/edge/rules/reload

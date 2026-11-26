@@ -1,0 +1,65 @@
+[
+  {
+    "id": "temp_high",
+    "label": "温度≥30℃ 开窗+风机",
+    "enabled": true,
+    "priority": 10,
+    "when": [{ "point": "temp", "onAbove": 30, "offBelow": 28.5 }],
+    "actions": { "vents": true, "fans": true }
+  },
+  {
+    "id": "hum_high",
+    "label": "湿度≥90% 通风除湿",
+    "enabled": true,
+    "priority": 9,
+    "when": [{ "point": "hum", "onAbove": 90, "offBelow": 86 }],
+    "actions": { "vents": true, "fans": true }
+  },
+  {
+    "id": "temp_low",
+    "label": "温度≤16℃ 关窗保温",
+    "enabled": true,
+    "priority": 8,
+    "when": [{ "point": "temp", "onBelow": 16, "offAbove": 18 }],
+    "actions": { "vents": false, "fans": false }
+  },
+  {
+    "id": "pad_on",
+    "label": "强光高温 湿帘降温",
+    "enabled": true,
+    "priority": 7,
+    "when": [
+      { "point": "temp", "onAbove": 31, "offBelow": 29 },
+      { "point": "solar", "onAbove": 0.55, "offBelow": 0.45 }
+    ],
+    "actions": { "pad": true }
+  },
+  {
+    "id": "shade_on",
+    "label": "强光 遮阳",
+    "enabled": true,
+    "priority": 6,
+    "when": [{ "point": "lux", "onAbove": 62, "offBelow": 55 }],
+    "actions": { "shade": true }
+  },
+  {
+    "id": "light_low",
+    "label": "白天弱光 补光",
+    "enabled": true,
+    "priority": 5,
+    "when": [
+      { "point": "hour", "onAbove": 7, "offBelow": 6.5 },
+      { "point": "hour", "onBelow": 17, "offAbove": 17.5 },
+      { "point": "lux", "onBelow": 15, "offAbove": 18 }
+    ],
+    "actions": { "lights": true }
+  },
+  {
+    "id": "water_low",
+    "label": "基质含水<40% 滴灌15分钟",
+    "enabled": true,
+    "priority": 5,
+    "when": [{ "point": "moist", "onBelow": 40, "offAbove": 45 }],
+    "actions": { "fert": true, "fertMin": 15 }
+  }
+]

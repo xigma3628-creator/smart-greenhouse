@@ -1,0 +1,125 @@
+# 知识卡导出索引文件
+schema_version: 1
+locale: zh-CN
+commit: local
+branch: local
+exported_at: "2026-11-26T14:52:13Z"
+modules:
+    artifacts_docs:
+        dir_name: 智能大棚演示项目阶段交付文档与证据归档
+        title: 智能大棚演示项目阶段交付文档与证据归档
+        scope:
+            - 智能系统-演示/阶段包/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    backend_server:
+        dir_name: P2 智能大棚 FastAPI 后端服务
+        title: P2 智能大棚 FastAPI 后端服务
+        scope:
+            - 智能系统-演示/server/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: edge_runtime
+              reason: Edge Agent 通过 paho-mqtt 向 ghsite/edge/device/* 主题发布遥测并订阅设备控制指令；backend_server 的 IngestService/MQTTHub 订阅同组主题接入数据与下行命令。
+    build_tooling:
+        dir_name: 演示项目构建工具集
+        title: 演示项目构建工具集
+        scope:
+            - 智能系统-演示/tools/
+        source_files: []
+        children:
+            - build_tooling/asset_generators
+            - build_tooling/packaging_scripts
+        depends_on: []
+        related_to: []
+    build_tooling/asset_generators:
+        dir_name: 三维模型与图标资源构建工具
+        title: 三维模型与图标资源构建工具
+        scope:
+            - 智能系统-演示/tools/embed_glb.mjs
+            - 智能系统-演示/tools/export_glb.py
+            - 智能系统-演示/tools/make_icon.py
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    build_tooling/packaging_scripts:
+        dir_name: 边缘_服务端打包与资源暂存脚本
+        title: 边缘/服务端打包与资源暂存脚本
+        scope:
+            - 智能系统-演示/tools/pack_edge.py
+            - 智能系统-演示/tools/pack_server.py
+            - 智能系统-演示/tools/pack_stage.mjs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    deploy_ops:
+        dir_name: 部署与运维编排
+        title: 部署与运维编排
+        scope:
+            - 智能系统-演示/deploy/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to: []
+    edge_runtime:
+        dir_name: 边缘侧控制 Agent（遥测_规则闭环_MQTT）
+        title: 边缘侧控制 Agent（遥测/规则闭环/MQTT）
+        scope:
+            - 智能系统-演示/edge/
+            - 智能系统-演示/desktop/main.cjs
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: build_tooling/packaging_scripts
+              reason: desktop/main.cjs（edge_runtime）启动 pack_edge.py 产出的 edge EXE，传参 --config <user>/edge-config.yaml，作为 Electron 与边端 Python Agent 的桥接层。
+    frontend_app:
+        dir_name: 草莓大棚智能温室系统前端应用
+        title: 草莓大棚智能温室系统前端应用
+        scope:
+            - 智能系统-演示/src/
+            - 智能系统-演示/index.html
+            - 智能系统-演示/sw.js
+            - 智能系统-演示/package.json
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: edge_runtime
+              reason: 前端 src/live.js 通过 aedes MQTT over WebSocket 订阅 gh/<site>/edge + gh/<site>/device/* 主题，同一组主题由 edge_runtime 的 MqttLink.publish_json() 发布。
+    packaging_dist:
+        dir_name: 可执行分发与打包产物
+        title: 可执行分发与打包产物
+        scope:
+            - 智能系统-演示/pack/
+            - 智能系统-演示/build/
+            - 智能系统-演示/dist2/
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: build_tooling/packaging_scripts
+              reason: pack_stage.mjs 把 web/、edge/rules/default_rules.json、server/server-config.yaml 等模板资源汇总到 pack/{web,edge,server,media}/，供 PyInstaller spec 打包进最终安装器。
+    root:
+        dir_name: 智能大棚演示系统（前端 Electron + FastAPI + 边缘 Agent）
+        title: 智能大棚演示系统（前端 Electron + FastAPI + 边缘 Agent）
+        scope:
+            - 智能系统-演示/src/
+            - 智能系统-演示/server/
+        source_files: []
+        children:
+            - artifacts_docs
+            - backend_server
+            - build_tooling
+            - deploy_ops
+            - edge_runtime
+            - frontend_app
+            - packaging_dist
+        depends_on: []
+        related_to: []

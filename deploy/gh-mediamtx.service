@@ -1,0 +1,22 @@
+[Unit]
+Description=Strawberry Greenhouse MediaMTX
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=gh
+Group=gh
+WorkingDirectory=/opt/strawberry-greenhouse
+ExecStart=/opt/strawberry-greenhouse/tools/bin/mediamtx /etc/strawberry-greenhouse/mediamtx.yml
+Restart=always
+RestartSec=3
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/strawberry-greenhouse
+
+[Install]
+WantedBy=multi-user.target

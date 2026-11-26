@@ -1,0 +1,38 @@
+[Unit]
+Description=Strawberry Greenhouse Edge Agent
+Documentation=file:/opt/strawberry-greenhouse/deploy/PI-部署.md
+Wants=network-online.target
+Wants=mosquitto.service
+After=network-online.target mosquitto.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=gh
+Group=gh
+WorkingDirectory=/opt/strawberry-greenhouse
+EnvironmentFile=/etc/strawberry-greenhouse/edge.env
+ExecStart=/opt/strawberry-greenhouse/venv/bin/python edge/agent.py --config edge/config.yaml
+Restart=always
+RestartSec=3
+TimeoutStopSec=20
+KillMode=control-group
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+StateDirectory=strawberry-greenhouse
+StateDirectoryMode=0750
+ReadWritePaths=/var/lib/strawberry-greenhouse
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gh-edge
+
+[Install]
+WantedBy=multi-user.target

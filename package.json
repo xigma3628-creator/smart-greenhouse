@@ -1,0 +1,64 @@
+{
+  "name": "strawberry-smart-greenhouse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "草莓大棚智能温室系统（演示 + 真实链路，Windows 安装包）",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "build:glb": "node tools/embed_glb.mjs",
+    "build:js": "esbuild src/main.js --bundle --format=iife --outfile=app.js",
+    "build": "node tools/embed_glb.mjs && esbuild src/main.js --bundle --format=iife --outfile=app.js",
+    "desktop": "electron .",
+    "smoke": "electron .",
+    "check:p4": "python tools/p4_check.py",
+    "pack:stage": "node tools/pack_stage.mjs",
+    "pack:py": "python -m PyInstaller --clean --noconfirm --onefile --name server --distpath pack/bin --workpath build/pyi --specpath build/pyi --paths . --collect-submodules uvicorn --collect-submodules fastapi --collect-submodules paho tools/pack_server.py && python -m PyInstaller --clean --noconfirm --onefile --name edge --distpath pack/bin --workpath build/pyi --specpath build/pyi --paths . --paths edge tools/pack_edge.py",
+    "dist": "npm run pack:stage && npm run pack:py && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "three": "^0.170.0",
+    "aedes": "^1.2.0"
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2"
+  },
+  "build": {
+    "appId": "com.gh.smartgreenhouse",
+    "productName": "智能温室",
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "pack/web", "to": "web" },
+      { "from": "pack/bin", "to": "bin" },
+      { "from": "pack/edge", "to": "edge" },
+      { "from": "pack/server", "to": "server" },
+      { "from": "pack/media", "to": "media" }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "智能温室-安装包-v${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "智能温室",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

@@ -1,0 +1,118 @@
+services:
+  mqtt-init:
+    image: greenhouse-server:local
+    build:
+      context: ..
+      dockerfile: deploy/server.Dockerfile
+      target: server
+    user: "0:0"
+    entrypoint: ["/usr/local/bin/init-mqtt-auth"]
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:?set MQTT_USERNAME in .env}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?set MQTT_PASSWORD in .env}
+    volumes:
+      - mosquitto-auth:/mqtt-auth
+      - ./mosquitto/acl:/templates/acl:ro
+    restart: "no"
+    healthcheck:
+      test: ["CMD-SHELL", "test -s /mqtt-auth/passwd && test -s /mqtt-auth/acl"]
+      interval: 2s
+      timeout: 2s
+      retries: 5
+
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    depends_on:
+      mqtt-init:
+        condition: service_completed_successfully
+    environment:
+      MQTT_USERNAME: ${MQTT_USERNAME:?set MQTT_USERNAME in .env}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?set MQTT_PASSWORD in .env}
+      MQTT_SITE: ${SITE:-gh01}
+    ports:
+      - "${MQTT_PORT:-1883}:1883"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto-auth:/mosquitto/auth:ro
+      - mosquitto-data:/mosquitto/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -p 1883 -u \"$$MQTT_USERNAME\" -P \"$$MQTT_PASSWORD\" -t \"gh/$${MQTT_SITE}/healthcheck\" -m ok -q 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  server:
+    image: greenhouse-server:local
+    build:
+      context: ..
+      dockerfile: deploy/server.Dockerfile
+      target: server
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+    environment:
+      SITE: ${SITE:-gh01}
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+      MQTT_USERNAME: ${MQTT_USERNAME:?set MQTT_USERNAME in .env}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?set MQTT_PASSWORD in .env}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN in .env}
+      GUEST_TOKEN: ${GUEST_TOKEN:?set GUEST_TOKEN in .env}
+      P2_CONFIG: /config/server.yaml
+      P2_DB_PATH: /data/p3.db
+      P2_RULES_PATH: /data/rules.json
+      WECOM_WEBHOOK: ${WECOM_WEBHOOK:-}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - server-data:/data
+      - server-config:/config
+    expose:
+      - "8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import json,os,urllib.request,sys; r=urllib.request.Request('http://127.0.0.1:8080/api/health',headers={'Authorization':'Bearer '+os.environ['ADMIN_TOKEN']}); d=json.load(urllib.request.urlopen(r,timeout=3)); sys.exit(0 if d.get('ok') and d.get('db')=='ok' and d.get('mqtt')=='up' else 1)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  web:
+    image: greenhouse-web:local
+    build:
+      context: ..
+      dockerfile: deploy/server.Dockerfile
+      target: web
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mosquitto-auth:
+  mosquitto-data:
+  server-data:
+  server-config:

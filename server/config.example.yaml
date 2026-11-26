@@ -1,0 +1,41 @@
+site: gh01
+broker:
+  host: 127.0.0.1
+  port: 1883
+  username: ""
+  password: ""
+db_path: server/data/p2.db
+wecom_webhook: ""
+expected_devices: [vents, fans, pad, shade, lights, fert]
+thresholds:
+  temp_high: 34
+  hum_high: 96
+  co2_high: 1050
+  env_timeout_s: 30
+  edge_timeout_s: 30
+  device_timeout_s: 900
+alarm_dedup_s: 600
+webhook_timeout_s: 5
+command_timeout_s: 5
+auth:
+  enabled: false
+  tokens: {}
+push:
+  enabled: false
+  subject: "mailto:admin@example.com"
+  vapid_public_key: ""
+  vapid_private_key: ""
+  subscriptions_path: server/data/push_subscriptions.json
+  timeout_s: 5
+video:
+  api_url: http://127.0.0.1:9997
+  public_host: ""
+  scheme: http
+  whep_port: 8889
+  hls_port: 8888
+  timeout_s: 1.5
+  streams:
+    - {id: cam1, name: 1号机位 · 东侧}
+    - {id: cam2, name: 2号机位 · 西侧}
+    - {id: cam3, name: 3号机位 · 入口}
+    - {id: cam4, name: 4号机位 · 田间}
